@@ -132,6 +132,7 @@ button{cursor:pointer}
 
 a.btn{display:grid;place-items:center;text-decoration:none;color:var(--ink)}
 a.btn.primary{color:var(--accent-ink)}
+.notice-warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 12px}
 .card textarea{width:100%;font:12px/1.4 var(--mono);padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:6px 0 10px;resize:none}
 .card p.hint{margin:0 0 8px}
 /* Einstellungen */
@@ -354,7 +355,9 @@ function detailView(i){
   <div class="dhead"><h2>${esc(i.t)}</h2>
     <div class="meta">${esc(i.b)} · Größe ${esc(i.s)} · ${esc(i.c)} · ${ageText(ageOf(i))}</div>
     <div class="big"><span class="v num ${sgn(c.profit)}">${money(c.profit)}</span><span class="pill ${c.cls}">${c.tag}</span></div>
-    <div class="meta">Geschätzter Gewinn · Marge <span class="num">${Math.round(c.margin*100)} %</span></div></div>
+    <div class="meta">Geschätzter Gewinn · Marge <span class="num">${Math.round(c.margin*100)} %</span></div>
+    ${i.g?`<div class="meta">Grund: ${esc(i.g)}</div>`:''}</div>
+  ${i.e?'<div class="notice-warn">Bei Designerware auf Fälschungen achten: Etiketten, Nähte und Verkäuferbewertungen prüfen. Sehr günstige Preise sind oft unecht.</div>':''}
   <div class="card"><h4>${live?'Preis im Vergleich zu aktuellen Angeboten':'Preis im Vergleich zu verkauften Artikeln'}</h4>${rangeBar(i)}</div>
   <div class="card"><h4>Rechnung bei Verkauf über ${pl.name}</h4>
     <table class="calc">
