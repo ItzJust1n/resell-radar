@@ -1,4 +1,4 @@
-const CACHE='resell-radar-v4';
+const CACHE='resell-radar-v5';
 const FEED='rr-deals';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
