@@ -97,7 +97,7 @@ button{cursor:pointer}
 .pos{color:var(--good)} .neg{color:var(--bad)}
 .empty{padding:40px 10px;text-align:center;color:var(--muted)}
 
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card);padding:8px 8px 22px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--card);padding:8px 8px 22px}
 .tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:4px}
 .tab[aria-selected="true"]{color:var(--accent);font-weight:600}
 
@@ -170,11 +170,10 @@ a.btn.primary{color:var(--accent-ink)}
 <main class="page">
   <section class="intro">
     <h1>Resell Radar</h1>
-    <p>So könnte die iPhone-App aussehen: Sie durchsucht Second-Hand-Angebote und zeigt dir sofort, was ein Artikel nach Gebühren und Versand beim Weiterverkauf einbringt. Klick dich durch die App rechts: suchen, filtern, einen Artikel öffnen, merken, die Kosten ändern.</p>
-    <div class="notice"><strong>Demo mit Beispieldaten.</strong> Die Angebote und Marktwerte sind erfunden, es wird nichts von Vinted abgerufen.</div>
+    <p>Die App zeigt dir Second-Hand-Deals, die dein Suchdienst am PC findet, samt Gewinn nach Gebühren und Versand. Neue Deals kommen als Push-Meldung aufs iPhone. Installiere sie dort über Safari und „Zum Home-Bildschirm“.</p>
     <div class="formula" aria-label="So wird der Gewinn berechnet">
       <h2>So rechnet die App</h2>
-      <div class="row"><span>Marktwert (Median verkaufter Artikel)</span><span class="num">+</span></div>
+      <div class="row"><span>Marktwert (geschätzt aus aktuellen Angeboten)</span><span class="num">+</span></div>
       <div class="row"><span>Plattformgebühr beim Verkauf</span><span class="num">−</span></div>
       <div class="row"><span>Versandkosten</span><span class="num">−</span></div>
       <div class="row"><span>Einkaufspreis</span><span class="num">−</span></div>
@@ -196,8 +195,6 @@ a.btn.primary{color:var(--accent-ink)}
       <nav class="tabbar" role="tablist" aria-label="Bereiche">
         <button class="tab" role="tab" data-tab="deals" id="t-deals">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Deals</button>
-        <button class="tab" role="tab" data-tab="search" id="t-search">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Demo</button>
         <button class="tab" role="tab" data-tab="saved" id="t-saved">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Gemerkt</button>
         <button class="tab" role="tab" data-tab="costs" id="t-costs">
@@ -208,27 +205,12 @@ a.btn.primary{color:var(--accent-ink)}
 </main>
 
 <script>
-const ITEMS=[
- {id:1,t:'Carhartt WIP Detroit Jacket',b:'Carhartt',s:'M',c:'Gut',p:38,m:95,lo:70,hi:130,n:41,age:4,r:4.9,col:'#8a5a2b'},
- {id:2,t:'Nike Tech Fleece Hoodie grau',b:'Nike',s:'L',c:'Sehr gut',p:29,m:62,lo:48,hi:80,n:66,age:9,r:4.7,col:'#3d4a52'},
- {id:3,t:"Levi's 501 Vintage Jeans",b:"Levi's",s:'W32 L32',c:'Gut',p:14,m:45,lo:32,hi:60,n:88,age:13,r:5.0,col:'#2f5d8a'},
- {id:4,t:'Stüssy Basic Stock Tee schwarz',b:'Stüssy',s:'M',c:'Neu mit Etikett',p:31,m:48,lo:38,hi:60,n:24,age:21,r:4.8,col:'#222a27'},
- {id:5,t:'The North Face Nuptse 700 Daunenjacke',b:'The North Face',s:'L',c:'Gut',p:85,m:140,lo:110,hi:180,n:37,age:27,r:4.6,col:'#a8322d'},
- {id:6,t:'Ralph Lauren Polo Pullover navy',b:'Ralph Lauren',s:'XL',c:'Gut',p:22,m:34,lo:25,hi:45,n:52,age:35,r:4.9,col:'#1f3a6b'},
- {id:7,t:'Adidas Samba OG weiß',b:'Adidas',s:'42',c:'Sehr gut',p:52,m:78,lo:65,hi:95,n:73,age:48,r:4.8,col:'#4a6b4f'},
- {id:8,t:'Patagonia Better Sweater Fleece',b:'Patagonia',s:'M',c:'Gut',p:41,m:70,lo:55,hi:90,n:29,age:55,r:4.5,col:'#2e6a72'},
- {id:9,t:'Nike Air Max 95 schwarz',b:'Nike',s:'43',c:'Zufriedenstellend',p:45,m:60,lo:45,hi:80,n:34,age:70,r:4.2,col:'#3d4a52'},
- {id:10,t:'Carhartt Double Knee Pants',b:'Carhartt',s:'W34',c:'Sehr gut',p:33,m:58,lo:45,hi:75,n:47,age:84,r:4.9,col:'#8a5a2b'},
- {id:11,t:'Stüssy 8 Ball Hoodie',b:'Stüssy',s:'L',c:'Gut',p:64,m:82,lo:70,hi:110,n:19,age:96,r:4.7,col:'#222a27'},
- {id:12,t:"Levi's Trucker Jeansjacke",b:"Levi's",s:'S',c:'Zufriedenstellend',p:26,m:40,lo:30,hi:55,n:58,age:120,r:4.4,col:'#2f5d8a'},
- {id:13,t:'Adidas Trainingsjacke 90er',b:'Adidas',s:'M',c:'Gut',p:12,m:36,lo:25,hi:50,n:44,age:150,r:4.8,col:'#4a6b4f'},
- {id:14,t:'Nike Windrunner Jacke',b:'Nike',s:'L',c:'Sehr gut',p:40,m:44,lo:35,hi:60,n:61,age:190,r:4.6,col:'#3d4a52'}
-];
+const ITEMS=[];
 const PLAT={vinted:{name:'Vinted',pct:0,fix:0},kleinanzeigen:{name:'Kleinanzeigen',pct:0,fix:0},ebay:{name:'eBay',pct:.11,fix:.35}};
 const VAPID_PUBLIC='BOCLNKVPXUx9faTJEsTVqKm4I9IyiimP70bvR2yEdCb8vKm0PX8l-aUL7wOq-Vj4VRrot-aMG6KoekvzHtyIDT8';
 let FEED=[];
 const PUSH={json:'',msg:'',state:''};
-const S={q:'',brand:'Alle',sort:'profit',tab:'deals',open:null,saved:new Set(['3','7']),platform:'vinted',ship:4.49,minProfit:0};
+const S={q:'',brand:'Alle',sort:'profit',tab:'deals',open:null,saved:new Set(),platform:'vinted',ship:4.49,minProfit:0};
 try{const sv=JSON.parse(localStorage.getItem('rr-state')||'null');
   if(sv){S.saved=new Set((sv.saved||[]).map(String));if(PLAT[sv.platform])S.platform=sv.platform;if(typeof sv.ship==='number')S.ship=sv.ship;if(typeof sv.minProfit==='number')S.minProfit=sv.minProfit}}catch(e){}
 function persist(){try{localStorage.setItem('rr-state',JSON.stringify({saved:[...S.saved],platform:S.platform,ship:S.ship,minProfit:S.minProfit}))}catch(e){}}
