@@ -170,7 +170,7 @@ a.btn.primary{color:var(--accent-ink)}
 <main class="page">
   <section class="intro">
     <h1>Resell Radar</h1>
-    <p>Die App zeigt dir Second-Hand-Deals, die dein Suchdienst am PC findet, samt Gewinn nach Gebühren und Versand. Neue Deals kommen als Push-Meldung aufs iPhone. Installiere sie dort über Safari und „Zum Home-Bildschirm“.</p>
+    <p>Die App zeigt dir Second-Hand-Deals, die dein Suchdienst am PC findet, samt Gewinn nach Gebühren und Versand. Die Liste aktualisiert sich von selbst. Auf dem iPhone installierst du sie über Safari und „Zum Home-Bildschirm“.</p>
     <div class="formula" aria-label="So wird der Gewinn berechnet">
       <h2>So rechnet die App</h2>
       <div class="row"><span>Marktwert (geschätzt aus aktuellen Angeboten)</span><span class="num">+</span></div>
@@ -210,10 +210,10 @@ const PLAT={vinted:{name:'Vinted',pct:0,fix:0},kleinanzeigen:{name:'Kleinanzeige
 const VAPID_PUBLIC='BOCLNKVPXUx9faTJEsTVqKm4I9IyiimP70bvR2yEdCb8vKm0PX8l-aUL7wOq-Vj4VRrot-aMG6KoekvzHtyIDT8';
 let FEED=[];
 const PUSH={json:'',msg:'',state:''};
-const S={q:'',brand:'Alle',sort:'profit',tab:'deals',open:null,saved:new Set(),platform:'vinted',ship:4.49,minProfit:0};
+const S={cleared:0,q:'',brand:'Alle',sort:'profit',tab:'deals',open:null,saved:new Set(),platform:'vinted',ship:4.49,minProfit:0};
 try{const sv=JSON.parse(localStorage.getItem('rr-state')||'null');
-  if(sv){S.saved=new Set((sv.saved||[]).map(String));if(PLAT[sv.platform])S.platform=sv.platform;if(typeof sv.ship==='number')S.ship=sv.ship;if(typeof sv.minProfit==='number')S.minProfit=sv.minProfit}}catch(e){}
-function persist(){try{localStorage.setItem('rr-state',JSON.stringify({saved:[...S.saved],platform:S.platform,ship:S.ship,minProfit:S.minProfit}))}catch(e){}}
+  if(sv){S.saved=new Set((sv.saved||[]).map(String));if(PLAT[sv.platform])S.platform=sv.platform;if(typeof sv.ship==='number')S.ship=sv.ship;if(typeof sv.cleared==='number')S.cleared=sv.cleared;if(typeof sv.minProfit==='number')S.minProfit=sv.minProfit}}catch(e){}
+function persist(){try{localStorage.setItem('rr-state',JSON.stringify({cleared:S.cleared,saved:[...S.saved],platform:S.platform,ship:S.ship,minProfit:S.minProfit}))}catch(e){}}
 if(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone');
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 const eur=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
@@ -226,8 +226,12 @@ const colOf=b=>{let h=0;for(const ch of String(b))h=(h*31+ch.charCodeAt(0))>>>0;
 const ageOf=i=>i.ts?Math.max(0,Math.round((Date.now()-i.ts)/60000)):i.age;
 const safeUrl=u=>/^https?:\/\//.test(String(u))?String(u):'';
 async function loadFeed(){
-  try{const r=await fetch('./__deals__',{cache:'no-store'});if(!r.ok)return;const l=await r.json();
-    FEED=(Array.isArray(l)?l:[]).map(d=>({...d,id:String(d.id),col:colOf(d.b)}));}catch(e){}
+  let local=[],remote=[];
+  try{const r=await fetch('./__deals__',{cache:'no-store'});if(r.ok)local=await r.json()}catch(e){}
+  try{const r=await fetch('./deals.json?t='+Date.now(),{cache:'no-store'});if(r.ok)remote=await r.json()}catch(e){}
+  const map=new Map();
+  for(const d of [...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])]){if(d&&d.id!=null)map.set(String(d.id),d)}
+  FEED=[...map.values()].filter(d=>!S.cleared||(d.ts||0)>S.cleared).map(d=>({...d,id:String(d.id),col:colOf(d.b)}));
 }
 function calc(i){
   const pl=PLAT[S.platform];
@@ -281,7 +285,7 @@ function searchView(){
 function dealsView(){
   const list=[...FEED].sort((a,b)=>b.ts-a.ts);
   const head='<div class="apphead"><h2>Deals</h2></div>';
-  if(!list.length)return head+'<div class="empty"><strong>Noch keine Deals.</strong><br>Schalte unter „Einstellungen“ die Push-Meldungen ein und starte den Suchdienst am PC. Gefundene Deals erscheinen dann hier.</div>';
+  if(!list.length)return head+'<div class="empty"><strong>Noch keine Deals.</strong><br>Starte den Suchdienst am PC. Gefundene Deals erscheinen hier, meist innerhalb von ein bis zwei Minuten.</div>';
   return head+`<div class="controls"><span>${list.length} Deals</span><button class="chip" id="clearfeed">Leeren</button></div><div class="list">${list.map(itemRow).join('')}</div>`;
 }
 function pushCard(){
@@ -290,8 +294,8 @@ function pushCard(){
   if(!sup)b='<p class="hint">Push geht nur in der App vom Home-Bildschirm. Öffne den Link in Safari, tippe auf Teilen, dann auf „Zum Home-Bildschirm“, und starte die App von dort.</p>';
   else if(PUSH.state==='denied')b='<p class="hint">Mitteilungen sind für diese App blockiert. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.</p>';
   else if(PUSH.json)b=`<p class="hint">Push ist an. Kopiere den Text und füge ihn am PC auf http://localhost:8787 ein.</p><textarea id="subtxt" readonly rows="5" aria-label="Text für den PC">${esc(PUSH.json)}</textarea><div class="btns"><button class="btn" id="copysub">Text kopieren</button></div>`;
-  else b='<p class="hint">Damit der Suchdienst am PC dir Deals aufs iPhone schicken kann.</p><button class="btn primary" id="pushon" style="width:100%">Push einschalten</button>';
-  return `<div class="card"><h4>Push-Meldungen</h4>${b}${PUSH.msg?`<p class="hint">${esc(PUSH.msg)}</p>`:''}</div>`;
+  else b='<p class="hint">Damit dich der Suchdienst sofort aufs iPhone benachrichtigt. Ohne Push siehst du Deals, wenn du die App öffnest.</p><button class="btn primary" id="pushon" style="width:100%">Push einschalten</button>';
+  return `<div class="card"><h4>Push-Meldungen (optional)</h4>${b}${PUSH.msg?`<p class="hint">${esc(PUSH.msg)}</p>`:''}</div>`;
 }
 async function enablePush(){
   try{
@@ -397,7 +401,7 @@ document.addEventListener('click',e=>{
     navigator.clipboard.writeText(PUSH.json).then(()=>done('Kopiert.')).catch(()=>{
       const ta=document.getElementById('subtxt');try{ta.select();document.execCommand('copy');done('Kopiert.')}catch(x){done('Markiere den Text und kopiere ihn von Hand.')}});
     return}
-  else if(t.id==='clearfeed'){FEED=[];fetch('./__deals__',{method:'DELETE'}).catch(()=>{})}
+  else if(t.id==='clearfeed'){S.cleared=Date.now();FEED=[];fetch('./__deals__',{method:'DELETE'}).catch(()=>{})}
   render();
 });
 document.addEventListener('input',e=>{
@@ -415,6 +419,7 @@ render();
   const m=/^#deal-(.+)$/.exec(location.hash);if(m&&FEED.some(d=>d.id===m[1])){S.open=m[1]}
   render();
 })();
+setInterval(()=>{if(!document.hidden)loadFeed().then(()=>{if(!S.open&&S.tab==='deals')render()})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadFeed().then(()=>{if(!S.open&&S.tab==='deals')render()})});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',async e=>{
   const d=e.data||{};

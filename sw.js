@@ -1,4 +1,4 @@
-const CACHE='resell-radar-v2';
+const CACHE='resell-radar-v3';
 const FEED='rr-deals';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
@@ -16,6 +16,7 @@ self.addEventListener('fetch',e=>{
     e.respondWith(readFeed().then(json).catch(()=>json([])));return;
   }
   if(e.request.method!=='GET')return;
+  if(url.pathname.endsWith('/deals.json')){e.respondWith(fetch(e.request).catch(()=>json([],404)));return}
   e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./'))));
 });
 
