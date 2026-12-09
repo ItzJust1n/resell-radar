@@ -83,8 +83,9 @@ button{cursor:pointer}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.cats button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.cats{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .cats button small{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted)}
 .cats button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .cats button[aria-pressed="true"] small{color:inherit;opacity:.7}
@@ -335,6 +336,7 @@ function money0(v){return (v>0?'+':v<0?'−':'')+eur0.format(Math.abs(v))}
 function sgn(v){return v>0?'pos':v<0?'neg':''}
 const isNew=i=>!S.seen.has(i.id);
 function visible(){return FEED.filter(i=>!S.hidden.has(i.id))}
+function cats(all){const order=['Designer','Schnäppchen','Entdeckt'];const ks=[...new Set(all.map(i=>i.k||'Designer'))].sort((a,b)=>(order.indexOf(a)+1||9)-(order.indexOf(b)+1||9));return ['Alle',...ks]}
 function brands(){const c={};visible().filter(i=>S.cat==='Alle'||(i.k||'Designer')===S.cat).forEach(i=>{c[i.b]=(c[i.b]||0)+1});return ['Alle',...Object.keys(c).sort((a,b)=>c[b]-c[a])]}
 function filtered(){
   const q=S.q.trim().toLowerCase();
@@ -362,7 +364,7 @@ function cardHtml(i){
   return `<div class="gc" role="button" tabindex="0" data-open="${esc(i.id)}">
     ${photo(i,'ph')}${isNew(i)?'<span class="new">NEU</span>':''}<span class="pf ${c.pf}">${money0(c.profit)}</span></div>
     <div class="ci"><div class="pr">${S.view==='list'?`<b class="lp ${sgn(c.profit)}">${money0(c.profit)}</b>`:`<b>${pr(i.p)}</b>`}<span class="tag ${c.cls}">${c.tag}</span></div>
-      <h3>${esc(i.t)}</h3><div class="mt">${i.k==='Schnäppchen'?'<span style="color:var(--accent)">Schnäppchen</span> · ':''}${S.view==='list'?pr(i.p)+' · ':''}${esc(i.b)}${i.s&&i.s!=='-'?' · '+esc(i.s):''} · ${ageShort(ageOf(i))}</div></div>
+      <h3>${esc(i.t)}</h3><div class="mt">${i.k&&i.k!=='Designer'?'<span style="color:var(--accent)">'+esc(i.k)+'</span> · ':''}${S.view==='list'?pr(i.p)+' · ':''}${esc(i.b)}${i.s&&i.s!=='-'?' · '+esc(i.s):''} · ${ageShort(ageOf(i))}</div></div>
     ${heart(i)}</div>`;
 }
 function dealsView(){
@@ -379,7 +381,7 @@ function dealsView(){
   const stats=`<div class="stats"><div class="stat hl"><b>${money0(best)}</b><span>Bester Gewinn</span></div><div class="stat"><b>${day.length}</b><span>Deals 24 Std.</span></div><div class="stat"><b class="${sgn(avg)}">${money0(avg)}</b><span>Ø Gewinn</span></div></div>`;
   const active=(S.minProfit?1:0)+(S.maxPrice?1:0)+(S.onlyTop?1:0);
   return top+stats+`<label class="search">${ICON.search}<input id="q" type="search" placeholder="Marke oder Artikel suchen" value="${esc(S.q)}" aria-label="Suche"></label>
-  <div class="cats" role="group" aria-label="Kategorie">${['Alle','Designer','Schnäppchen'].map(c=>`<button data-cat="${c}" aria-pressed="${S.cat===c}">${c}<small>${c==='Alle'?all.length:all.filter(i=>(i.k||'Designer')===c).length}</small></button>`).join('')}</div>
+  <div class="cats" role="group" aria-label="Kategorie">${cats(all).map(c=>`<button data-cat="${c}" aria-pressed="${S.cat===c}">${c}<small>${c==='Alle'?all.length:all.filter(i=>(i.k||'Designer')===c).length}</small></button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Marke">${brands().map(b=>`<button class="chip" data-brand="${esc(b)}" aria-pressed="${S.brand===b}">${esc(b)}</button>`).join('')}</div>
   <div class="bar2"><div class="seg" role="group" aria-label="Sortierung">
       <button data-sort="profit" aria-pressed="${S.sort==='profit'}">Gewinn</button><button data-sort="margin" aria-pressed="${S.sort==='margin'}">Marge</button><button data-sort="new" aria-pressed="${S.sort==='new'}">Neu</button><button data-sort="price" aria-pressed="${S.sort==='price'}">Preis</button></div>
